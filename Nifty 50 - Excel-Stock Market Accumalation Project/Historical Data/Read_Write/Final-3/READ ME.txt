@@ -1,0 +1,6 @@
+Prints the Delivery percent of that date the program is run .
+Added Latest Delivery Volume column.
+Added Variance of 40 day ag vs Daily volume column.
+GIves the Delivery Percent datewise, and stores the values in different date columns.
+Indicates Accumalation and Distribution.
+Sorts in Desceinfing order .

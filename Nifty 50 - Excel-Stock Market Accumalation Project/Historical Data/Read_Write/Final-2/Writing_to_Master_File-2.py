@@ -1,0 +1,305 @@
+from openpyxl import load_workbook  # Library to read and write excel files
+import os  # Library to access the files and directories of your computer
+import csv  # Library to read CSV files
+
+'''
+Variables and arrays for the worksheet "All"
+'''
+Symbol = []  # Array to store the Symbol names, example:"ADANIENT" for the "All" worksheet of the Master Output File
+Series = []  # Array to store the Series, example:"EQ" for the "All" worksheet of the Master Output File
+Latest_Date = []  # Array to store the Latest Date for the "All" worksheet of the Master Output File
+LTP = []  # Array to store the Last trading Price of all stocks for the "All" worksheet of the Master Output File
+Close = []  # Array to store the Closing Price of all stocks for the "All" worksheet of the Master Output File
+fif_high = []  # Array to store the 50 Day High  of all stocks for the "All" worksheet of the Master Output File
+fif_low = []  # Array to store the 50 Day Low  of all stocks for the "All" worksheet of the Master Output File
+Latestvolume = []  # Array to store the Latest Daily Traded Volume ( As per the latest date ) of all stocks for the "All" worksheet of the Master Output File
+Latest_del_volume = []  # Array to store the Latest Daily Deliverable Volume ( As per the latest date ) of all stocks for the "All" worksheet of the Master Output File
+avg_volume = []  # Array to store the 40 day average of  volumes of all stocks for the "All" worksheet of the Master Output File
+avg_del_volume = []  # Array to store the 40 day average of deliverable volumes of all stocks for the "All" worksheet of the Master Output File
+avg_trades = []  # Array to store the 40 day average of Number of trades of all stocks for the "All" worksheet of the Master Output File
+Latestdelper = []  # Array to store the Latest Delivery Percent ( As per the latest date ) of all stocks for the "All" worksheet of the Master Output File
+Latestdelper2 = []  # Copy of the Latestdelper array to do sorting on
+avg_del_per = []  # Array to store the 40 day average of delivery percents  of all stocks for the "All" worksheet of the Master Output File
+variance = []  # Array to store the variance [ % of 40 day avg volume VS Daily Delivery Volume ]
+
+'''
+Variables and arrays for the sorted worksheet "Sorted"
+'''
+sort_Symbol = []  # Array to store the sorted Symbol names, example:"ADANIENT" for the "Sorted" worksheet of the Master Output File
+sort_Series = []  # Array to store the sorted Series, example:"EQ" for the "Sorted" worksheet of the Master Output File
+sort_Latest_Date = []  # Array to store the sorted Latest Date for the "Sorted" worksheet of the Master Output File
+sort_LTP = []  # Array to store the sorted Last trading Price of all stocks for the "Sorted" worksheet of the Master Output File
+sort_fif_high = []  # Array to store the sorted 50 Day High  of all stocks for the "Sorted" worksheet of the Master Output File
+sort_fif_low = []  # Array to store the sorted 50 Day Low  of all stocks for the "Sorted" worksheet of the Master Output File
+sort_avg_volume = []  # Array to store the sorted 40 day average of  volumes of all stocks for the "Sorted" worksheet of the Master Output File
+sort_Latest_volume = []  # Array to store the sorted Latest Daily Volume ( As per the latest date ) of all stocks for the "Sorted" worksheet of the Master Output File
+sort_Latestdelper = []  # Array to store the sorted Latest Daily Traded Volume ( As per the latest date ) of all stocks for the "Sorted" worksheet of the Master Output File
+
+'''
+Function to read from the extracted stock details CSV/excel files example "ADANIENT" etc and to store into arrays and calculate imp things like:
+"40 day avg volume"
+"50 day high, low" etc...
+'''
+
+
+def read(path, counter_2):
+    filename = open(path, 'r')  # Opening and read stock details CSV files
+    file = csv.DictReader(filename)
+    symbol = []  # Array to store the Symbol names, example:"ADANIENT" from the CSV file
+    series = []  # Array to store the Series, example:"EQ" from the CSV file
+    date = []  # Array to store the Dates, example:"23-04-22" from the CSV file
+    close = []  # Array to store the Closing Price/ Last trading Price from the CSV file
+    volume = []  # Array to store the Daily Traded Volumes of all stocks from the CSV file
+    trades = []  # Array to store the Daily number of trades of all stocks from the CSV file
+    delvolume = []  # Array to store the Daily Deliverable Volumes of all stocks from the CSV file
+    delper = []  # Array to store the Delivery Percents of All stocks from the CSV file
+
+    counter = counter_2  # Counter iterates the different stock names one by one
+
+    '''
+    Reading the columns of the stock name CSV files
+    '''
+    for col in file:
+        date.append(col['Date'])
+        symbol.append(col['Symbol'])
+        series.append(col['Series'])
+        close.append(col['Close'])
+        volume.append(col['Volume'])
+        trades.append(col['Trades'])
+        delvolume.append(col['Deliverable Volume'])
+        delper.append(col['%Deliverble'])
+
+    ind = len(date) - 1  # index of the Latest date
+
+    '''
+    Storing all the values as per the latest dates to the arrays and also rounding it off
+    '''
+
+    Symbol.append(symbol[ind])
+    Series.append(series[ind])
+    Latest_Date.append(date[ind])
+    LTP.append(round(float(close[ind])))
+    fif_low.append(round(float(min(close))))
+    fif_high.append(round(float(max(close))))
+    Latestvolume.append(volume[ind])
+    Latest_del_volume.append(round(float(delvolume[ind])))
+
+    sum_num = 0  # Sum of 40 days
+    float_num = float(0)
+    for t in volume[-40:]:
+        sum_num = sum_num + float(t)
+
+    avg1 = sum_num / 40  # 40 day average volume of all stocks
+
+    avg_volume.append(round(float(avg1)))  # Storing to 40 day average volume array
+
+    for t in trades[-40:]:
+        sum_num = sum_num + float(t)
+
+    avg2 = sum_num / 40  # 40 day average number of trades of all stocks
+
+    avg_trades.append(avg2)  # Storing to 40 day average number of trades  array
+
+    for t in delvolume[-40:]:
+        sum_num = sum_num + float(t)
+
+    avg3 = sum_num / 40  # 40 day average Deliverable Volume of all stocks
+
+    avg_del_volume.append(avg3)  # Storing to 40 day average Deliverable Volume array
+
+    for t in delper[-40:]:
+        float_num = float(float_num) + float(t)
+
+    avg4 = float(float_num) / float(40)  # 40 day average Delivery Percent of all stocks
+
+    avg_del_per.append(float(avg4))  # Storing to 40 day average Delivery Percent array
+
+    '''
+    Condition checking if the Volume as per the latest date is greater than the 40 day average volume
+    Basically checking if the stock is in "ACCUMULATION" phase or in "DISTRIBUTION" phase
+    '''
+
+    if int(Latestvolume[counter]) > int(avg_volume[counter]):
+
+        Latestdelper.append(
+            (float(delper[ind])))  # Storing the Delivery percent if its greater ( Condition is satisfied )
+        Latestdelper2.append(("{:.0%}".format(
+            float(delper[ind]))))  # Rounding off the delivery percent and storing it in % form using String format()
+        counter = counter + 1
+        # Indicating "ACCUMULATION"
+    else:
+        Latestdelper.append(0)  # Storing 0 if its lesser ( Condition is satisfied )
+        Latestdelper2.append(0)
+        counter = counter + 1
+        # Indicating "DISTRIBUTION"
+
+    '''
+    Calculating Variance ( % of 40 day avg volume VS Daily Volume )
+    '''
+    for j in range(0, len(avg_volume)):
+        variance.append(("{:.0%}".format(float(float(Latestvolume[j])/float(avg_volume[j])))))
+
+
+'''
+Function to write all info in the "All" Worksheet of the Master Output File:
+"40 day avg volume"
+"50 day high, low" etc...
+'''
+
+
+def All_write(path2):
+    wb = load_workbook(path2)  # Loading the Master Output File excel workbook
+    sheets = wb.sheetnames  # Getting names of the different worksheets
+    All = wb[sheets[0]]  # Loading the "All" worksheet
+    last = len(Series)  # length of the array so that the loop could iterate through it
+
+    '''
+    This while loop is for clearing all the preexisting data ( if any is present ) from all the rows of the sheet
+    basically cleaning the excel sheet before writing in it 
+    '''
+    while All.max_row > 1:
+        All.delete_rows(2)
+
+    '''
+    Below loops are for writing the different arrays,  column wise in the "All " Worksheet    
+    '''
+
+    for row in range(0, last):
+        All.cell(row=row + 2, column=1).value = Symbol[row]
+
+    for row in range(0, last):
+        All.cell(row=row + 2, column=2).value = Series[row]
+
+    for row in range(0, last):
+        All.cell(row=row + 2, column=3).value = Latest_Date[row]
+
+    for row in range(0, last):
+        All.cell(row=row + 2, column=4).value = LTP[row]
+
+    for row in range(0, last):
+        All.cell(row=row + 2, column=5).value = fif_high[row]
+
+    for row in range(0, last):
+        All.cell(row=row + 2, column=6).value = fif_low[row]
+
+    for row in range(0, last):
+        All.cell(row=row + 2, column=7).value = avg_volume[row]
+
+    for row in range(0, last):
+        All.cell(row=row + 2, column=8).value = Latestvolume[row]
+
+    for row in range(0, last):
+        All.cell(row=row + 2, column=9).value = variance[row]
+
+    for row in range(0, last):
+        All.cell(row=row + 2, column=10).value = Latestdelper2[row]
+
+    wb.save(path2)
+    wb.close()
+
+
+'''
+Function to sort all data in descending order from the "All" Worksheet :
+'''
+
+
+def sort():
+    new_lat_del = Latestdelper.copy()  # Creating a copy of the Delivery Percent to perform sorting operations on it
+    val = 0  # Value to to be ignored while sorting
+    new_lat_del = list(
+        filter(lambda x: x != val, new_lat_del))  # Filtering The relevant data by removing the 0's from the array
+    deli = new_lat_del
+    deli.sort(reverse=True)  # Sorting in Descending order
+
+    '''
+    Below for loop find the corresponding value to the sorted Delivery percent and append it accordingly
+    '''
+    for element in deli:
+        ind = Latestdelper.index(element)
+        sort_Symbol.append(Symbol[ind])
+        sort_Series.append(Series[ind])
+        sort_Latest_Date.append(Latest_Date[ind])
+        sort_LTP.append(LTP[ind])
+        sort_fif_high.append(fif_high[ind])
+        sort_fif_low.append(fif_low[ind])
+        sort_avg_volume.append(avg_volume[ind])
+        sort_Latest_volume.append(Latestvolume[ind])
+        sort_Series.append(Series[ind])
+
+        '''
+        Rounding off the delivery percent and storing it in % form
+        using String format()
+        '''
+
+        sort_Latestdelper.append(("{:.0%}".format(float(Latestdelper[ind]))))
+
+
+'''
+Function to write all the sorted data in "Sorted" worksheet of Master Output File :
+'''
+
+
+def sort_write(path2):
+    wb = load_workbook(path2)  # Loading the Master Output File excel workbook
+    sheets = wb.sheetnames  # Getting names of the different worksheets
+    Sorted = wb[sheets[1]]  # Loading the "Sorted" worksheet
+    last = len(sort_Symbol)  # length of the array so that the loop could iterate through it
+
+    '''
+    This while loop is for clearing all the preexisting data ( if any is present ) from all the rows of the sheet
+    basically cleaning the excel sheet before writing in it 
+    '''
+    while Sorted.max_row > 1:
+        Sorted.delete_rows(2)
+
+    '''
+    Below loops are for writing the different sorted arrays, column wise in the "Sorted " Worksheet    
+    '''
+
+    for row in range(0, last):
+        Sorted.cell(row=row + 2, column=1).value = sort_Symbol[row]
+
+    for row in range(0, last):
+        Sorted.cell(row=row + 2, column=2).value = sort_Series[row]
+
+    for row in range(0, last):
+        Sorted.cell(row=row + 2, column=3).value = sort_Latest_Date[row]
+
+    for row in range(0, last):
+        Sorted.cell(row=row + 2, column=4).value = sort_LTP[row]
+
+    for row in range(0, last):
+        Sorted.cell(row=row + 2, column=5).value = sort_fif_high[row]
+
+    for row in range(0, last):
+        Sorted.cell(row=row + 2, column=6).value = sort_fif_low[row]
+
+    for row in range(0, last):
+        Sorted.cell(row=row + 2, column=7).value = sort_avg_volume[row]
+
+    for row in range(0, last):
+        Sorted.cell(row=row + 2, column=8).value = sort_Latest_volume[row]
+
+    for row in range(0, last):
+        Sorted.cell(row=row + 2, column=9).value = sort_Latestdelper[row]
+
+    wb.save(path2)  # Saving the Worksheet and the excel file
+    wb.close()  # Closing the Excel File
+
+
+'''
+Scanning the File directory of Your computer to find the NIFTY 50 folder 
+'''
+
+with os.scandir(
+        "C:/Users/aayus.000/OneDrive - Shri Vile Parle Kelavani Mandal/Personal/Computer/Python/Code/Projects/Stock Market Accumalation Project/Historical Data/1- YEARLY - Historical Data of Nifty 50 stocks/Nifty 50/") as entries:
+    counter_1 = 0  # Counter iterates the different stock names one by one
+    for entry in entries:  # Iterating throughout different stock name CSV files to be read
+        p = entry
+        read(p, counter_1)  # Calling the read function which is written above
+        counter_1 = counter_1 + 1
+
+orignal_path = "C:/Users/aayus.000/OneDrive - Shri Vile Parle Kelavani Mandal/Personal/Computer/Python/Code/Projects/Stock Market Accumalation Project/Historical Data/1- YEARLY - Historical Data of Nifty 50 stocks/Final-2/MASTER OUTPUT FILE-2.xlsx"
+All_write(orignal_path)  # Calling the All_write function which is written above
+sort()  # Calling the sort function which is written above
+sort_write(orignal_path)  # Calling the sort_write function which is written above

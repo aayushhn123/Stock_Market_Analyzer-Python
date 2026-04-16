@@ -1,0 +1,4 @@
+1) round up
+2) add daily volume\
+3) add variance 
+4) change column name of delivery% to Del% 29Dec, Del% 30Dec etc...

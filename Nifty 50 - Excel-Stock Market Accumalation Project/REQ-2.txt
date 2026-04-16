@@ -1,0 +1,12 @@
+Add Acuumlation and distributtation counter
+
+Calcualte EMA 200 days
+
+All % center aligned 
+All number right aigned
+color date row
+create two worksheet
+1) Accum
+2) Dist : Check with Sameer on logic
+Remove year from date
+Bestfit all the column
